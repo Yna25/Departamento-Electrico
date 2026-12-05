@@ -214,26 +214,18 @@
   function procesarFotos(input, id) {
     if (!fotosDatos[id]) fotosDatos[id] = [];
     var preview = document.getElementById("preview-" + id);
-    if (!preview) return;
-    Array.from(input.files).forEach(function(file) {
-      var reader = new FileReader();
-      reader.onloadend = function() {
-        var dataUrl = reader.result;
-        fotosDatos[id].push(dataUrl);
-        var img = document.createElement("img");
-        img.src = dataUrl;
-        img.title = "Click para ampliar";
-        img.style.width = "60px";
-        img.style.height = "60px";
-        img.style.objectFit = "cover";
-        img.style.borderRadius = "3px";
-        img.style.border = "1px solid #ccc";
-        img.style.cursor = "pointer";
-        img.onclick = function() { window.open(dataUrl); };
-        preview.appendChild(img);
-      };
-      reader.readAsDataURL(file);
-    });
+    if (!preview) { alert("Error: no se encontro el contenedor de fotos " + id); return; }
+    var files = input.files;
+    for (var i = 0; i < files.length; i++) {
+      var file = files[i];
+      var url = URL.createObjectURL(file);
+      fotosDatos[id].push(url);
+      var img = document.createElement("img");
+      img.src = url;
+      img.style.cssText = "width:60px;height:60px;object-fit:cover;border-radius:3px;border:1px solid #ccc;cursor:pointer;margin:2px;";
+      img.onclick = (function(u){ return function(){ window.open(u); }; })(url);
+      preview.appendChild(img);
+    }
   }
 
   var firmas = {};
