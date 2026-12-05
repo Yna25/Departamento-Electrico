@@ -209,31 +209,28 @@
     }
   }
 
-  var MAX_PX = 800;
   var fotosDatos = {};
 
   function procesarFotos(input, id) {
     if (!fotosDatos[id]) fotosDatos[id] = [];
-    var preview = document.getElementById('preview-' + id);
+    var preview = document.getElementById("preview-" + id);
+    if (!preview) return;
     Array.from(input.files).forEach(function(file) {
       var reader = new FileReader();
-      reader.onload = function(e) {
-        var original = new Image();
-        original.onload = function() {
-          var canvas = document.createElement('canvas');
-          var ratio = Math.min(MAX_PX / original.width, MAX_PX / original.height, 1);
-          canvas.width  = Math.round(original.width  * ratio);
-          canvas.height = Math.round(original.height * ratio);
-          canvas.getContext('2d').drawImage(original, 0, 0, canvas.width, canvas.height);
-          var dataUrl = canvas.toDataURL('image/jpeg', 0.80);
-          fotosDatos[id].push(dataUrl);
-          var img = document.createElement('img');
-          img.src = dataUrl;
-          img.title = 'Click para ampliar';
-          img.onclick = function() { window.open(dataUrl); };
-          preview.appendChild(img);
-        };
-        original.src = e.target.result;
+      reader.onloadend = function() {
+        var dataUrl = reader.result;
+        fotosDatos[id].push(dataUrl);
+        var img = document.createElement("img");
+        img.src = dataUrl;
+        img.title = "Click para ampliar";
+        img.style.width = "60px";
+        img.style.height = "60px";
+        img.style.objectFit = "cover";
+        img.style.borderRadius = "3px";
+        img.style.border = "1px solid #ccc";
+        img.style.cursor = "pointer";
+        img.onclick = function() { window.open(dataUrl); };
+        preview.appendChild(img);
       };
       reader.readAsDataURL(file);
     });
