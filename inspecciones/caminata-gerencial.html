@@ -10,13 +10,13 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: Arial, sans-serif; font-size: 13px; background: #f0f2f5; color: #1a1a1a; }
     .page { max-width: 900px; margin: 24px auto; background: #fff; border: 1px solid #ccc; padding: 24px; }
-    .header { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; border: 2px solid #D9D9D9; padding: 10px 14px; margin-bottom: 16px; }
-    .header-logo { width: 160px; display: flex; align-items: center; justify-content: center; }
-    .header-title { text-align: center; }
-    .header-title h1 { font-size: 13px; font-weight: bold; text-transform: uppercase; color: #1a1a1a; }
-    .header-title h2 { font-size: 15px; font-weight: bold; text-transform: uppercase; margin-top: 4px; }
-    .header-meta { text-align: right; font-size: 11px; line-height: 1.8; color: #444; min-width: 120px; }
-    .header-meta span { display: block; font-weight: bold; color: #1a1a1a; font-size: 13px; }
+    .header { display: grid; grid-template-columns: 180px 1fr 130px; align-items: stretch; border: 2px solid #D9D9D9; margin-bottom: 16px; }
+    .header-logo { display: flex; align-items: center; justify-content: center; padding: 10px 12px; border-right: 1px solid #D9D9D9; }
+    .header-title { text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 10px 16px; border-right: 1px solid #D9D9D9; }
+    .header-title h1 { font-size: 12px; font-weight: bold; text-transform: uppercase; color: #1a1a1a; line-height: 1.4; }
+    .header-title h2 { font-size: 14px; font-weight: bold; text-transform: uppercase; margin-top: 6px; }
+    .header-meta { text-align: center; font-size: 11px; line-height: 2; color: #444; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 10px 8px; }
+    .header-meta span { display: block; font-weight: bold; color: #1a1a1a; font-size: 13px; margin-bottom: 2px; }
     .fields-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
     .field-row { display: flex; align-items: center; gap: 6px; border-bottom: 1px solid #ccc; padding-bottom: 4px; }
     .field-row label { font-weight: bold; white-space: nowrap; font-size: 12px; color: #1a1a1a; min-width: 50px; }
@@ -68,7 +68,7 @@
 
   <div class="header">
     <div class="header-logo">
-      <img src="../assets/logo-drummond.png" alt="Drummond Ltd." style="width:160px; height:auto; display:block; margin-left:20px;">
+      <img src="../assets/logo-drummond.png" alt="Drummond Ltd." style="max-width:150px; width:100%; height:auto; display:block;">
     </div>
     <div class="header-title">
       <h1>Sistema de Gesti&oacute;n de la Seguridad y Salud en el Trabajo</h1>
