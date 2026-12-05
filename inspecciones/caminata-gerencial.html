@@ -191,7 +191,7 @@
       '<td class="col-desc"><textarea name="desc-' + contadorFila + '" placeholder="Aspecto positivo / Oportunidad de mejora"></textarea></td>' +
       '<td class="col-foto">' +
         '<label class="foto-btn" for="foto-' + contadorFila + '">Adjuntar foto</label>' +
-        '<input type="file" id="foto-' + contadorFila + '" accept="image/*" multiple onchange="previsualizarFoto(this,' + contadorFila + ')">' +
+        '<input type="file" id="foto-' + contadorFila + '" accept="image/*" multiple onchange="procesarFotos(this,' + contadorFila + ')">' +
         '<div class="foto-preview" id="preview-' + contadorFila + '"></div>' +
       '</td>' +
       '<td class="col-si"><input type="checkbox" name="si-' + contadorFila + '" onchange="sincronizar(this,\'no-' + contadorFila + '\')"></td>' +
