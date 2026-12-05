@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIG-6322 | Caminata Gerencial</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Arial, sans-serif; font-size: 13px; background: #f0f2f5; color: #1a1a1a; }
+    .page { max-width: 900px; margin: 24px auto; background: #fff; border: 1px solid #ccc; padding: 24px; }
+    .header { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; border: 2px solid #D9D9D9; padding: 10px 14px; margin-bottom: 16px; }
+    .header-logo { width: 160px; display: flex; align-items: center; justify-content: center; }
+    .header-title { text-align: center; }
+    .header-title h1 { font-size: 13px; font-weight: bold; text-transform: uppercase; color: #1a1a1a; }
+    .header-title h2 { font-size: 15px; font-weight: bold; text-transform: uppercase; margin-top: 4px; }
+    .header-meta { text-align: right; font-size: 11px; line-height: 1.8; color: #444; min-width: 120px; }
+    .header-meta span { display: block; font-weight: bold; color: #1a1a1a; font-size: 13px; }
+    .fields-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .field-row { display: flex; align-items: center; gap: 6px; border-bottom: 1px solid #ccc; padding-bottom: 4px; }
+    .field-row label { font-weight: bold; white-space: nowrap; font-size: 12px; color: #1a1a1a; min-width: 50px; }
+    .field-row input { flex: 1; border: none; outline: none; font-size: 12px; font-family: Arial, sans-serif; background: transparent; }
+    .field-full { grid-column: 1 / -1; }
+    .table-wrapper { overflow-x: auto; margin: 16px 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    thead th { background: #D9D9D9; color: #1a1a1a; padding: 7px 6px; text-align: center; font-size: 11px; border: 1px solid #bbb; }
+    tbody td { border: 1px solid #ccc; padding: 5px 6px; vertical-align: middle; }
+    tbody tr:nth-child(even) { background: #f7f9fc; }
+    .col-item { width: 40px; text-align: center; font-weight: bold; }
+    .col-foto { width: 100px; text-align: center; }
+    .col-si, .col-no { width: 50px; text-align: center; }
+    .col-resp { width: 130px; }
+    tbody td input[type="text"], tbody td textarea { width: 100%; border: none; outline: none; font-family: Arial, sans-serif; font-size: 12px; background: transparent; resize: none; }
+    tbody td textarea { min-height: 36px; }
+    input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; }
+    .foto-btns { display: flex; gap: 4px; }
+    .foto-btn { display: inline-block; cursor: pointer; background: #f0f0f0; border: 1px dashed #D9D9D9; border-radius: 4px; padding: 4px 6px; font-size: 10px; color: #1a1a1a; text-align: center; flex: 1; }
+    .foto-btn:hover { background: #e0e0e0; }
+    .foto-preview { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+    .foto-preview img { width: 48px; height: 48px; object-fit: cover; border-radius: 3px; border: 1px solid #ccc; cursor: pointer; }
+    input[type="file"] { display: none; }
+    .observaciones { margin-top: 10px; }
+    .observaciones label { font-weight: bold; color: #1a1a1a; display: block; margin-bottom: 4px; }
+    .observaciones textarea { width: 100%; border: 1px solid #ccc; border-radius: 4px; padding: 6px; font-family: Arial, sans-serif; font-size: 12px; min-height: 60px; resize: vertical; }
+    .firmas-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 16px; }
+    .firma-box { border: 1px solid #ccc; border-radius: 6px; padding: 10px 12px; }
+    .firma-box h4 { font-size: 11px; font-weight: bold; color: #1a1a1a; text-transform: uppercase; margin-bottom: 8px; border-bottom: 1px solid #e0e0e0; padding-bottom: 4px; }
+    .firma-field { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; border-bottom: 1px solid #eee; padding-bottom: 4px; }
+    .firma-field label { font-weight: bold; font-size: 11px; min-width: 50px; color: #333; }
+    .firma-field input { flex: 1; border: none; outline: none; font-size: 12px; font-family: Arial, sans-serif; }
+    .canvas-wrap { margin-top: 6px; }
+    .canvas-wrap label { font-size: 11px; color: #666; display: block; margin-bottom: 3px; }
+    canvas { border: 1px dashed #aaa; border-radius: 4px; cursor: crosshair; touch-action: none; display: block; width: 100%; height: 70px; background: #fafafa; }
+    .btn-clear-firma { font-size: 10px; color: #c0392b; border: none; background: none; cursor: pointer; margin-top: 2px; text-decoration: underline; }
+    .actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+    .btn { padding: 9px 20px; border-radius: 5px; border: none; font-size: 13px; font-weight: bold; cursor: pointer; }
+    .btn-print { background: #f0f0f0; color: #1a1a1a; border: 1px solid #D9D9D9; }
+    .btn-submit { background: #D9D9D9; color: #1a1a1a; }
+    .btn:hover { opacity: 0.88; }
+    .toast { position: fixed; bottom: 24px; right: 24px; background: #2e7d32; color: #fff; padding: 12px 20px; border-radius: 6px; font-size: 13px; display: none; z-index: 999; box-shadow: 0 4px 12px rgba(0,0,0,.2); }
+    @media print { body { background: #fff; } .page { border: none; margin: 0; padding: 10px; } .actions { display: none; } }
+    @media (max-width: 600px) { .fields-grid { grid-template-columns: 1fr; } .firmas-grid { grid-template-columns: 1fr; } .header { grid-template-columns: 1fr; text-align: center; } }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <div class="header-logo">
+      <img src="../assets/logo-drummond.png" alt="Drummond Ltd." style="width:160px; height:auto; display:block; margin-left:20px;">
+    </div>
+    <div class="header-title">
+      <h1>Sistema de Gesti&oacute;n de la Seguridad y Salud en el Trabajo</h1>
+      <h2>Caminata Gerencial</h2>
+    </div>
+    <div class="header-meta">
+      <span>SIG-6322</span>
+      Versi&oacute;n 1<br>
+      Agosto 2026<br>
+      P&aacute;gina 1 de 1
+    </div>
+  </div>
+
+  <div class="fields-grid">
+    <div class="field-row">
+      <label>FECHA:</label>
+      <input type="date" id="fecha">
+    </div>
+    <div class="field-row">
+      <label>GRUPO:</label>
+      <select id="grupo" style="flex:1; border:none; outline:none; font-size:12px; font-family:Arial,sans-serif; background:transparent;">
+        <option value="">-- Seleccione --</option>
+        <option value="1">1</option>
+        <option value="2">2</option>
+        <option value="3">3</option>
+        <option value="O">O</option>
+      </select>
+    </div>
+    <div class="field-row">
+      <label>SEDE:</label>
+      <select id="sede" style="flex:1; border:none; outline:none; font-size:12px; font-family:Arial,sans-serif; background:transparent;">
+        <option value="">-- Seleccione --</option>
+        <option value="Mina Pribbenow">Mina Pribbenow</option>
+        <option value="Mina El Corozo">Mina El Corozo</option>
+        <option value="Mina El Descanso">Mina El Descanso</option>
+      </select>
+    </div>
+    <div class="field-row">
+      <label>UBICACI&Oacute;N:</label>
+      <input type="text" id="ubicacion" placeholder="Ej: Subestacion 2">
+    </div>
+    <div class="field-row field-full">
+      <label>EJECUTOR:</label>
+      <input type="text" id="ejecutor" placeholder="Nombre y cargo de quien realiza la caminata">
+    </div>
+    <div class="field-row field-full">
+      <label>RECIBE:</label>
+      <input type="text" id="recibe" placeholder="Quien recibe la caminata">
+    </div>
+  </div>
+
+  <div class="table-wrapper">
+    <table id="tabla-items">
+      <thead>
+        <tr>
+          <th class="col-item">&Iacute;TEM</th>
+          <th class="col-desc">ELEMENTOS RELEVANTES ENCONTRADOS EN LA CAMINATA</th>
+          <th class="col-foto">EVIDENCIA FOTOGR&Aacute;FICA</th>
+          <th class="col-si">REQUIERE ACCI&Oacute;N SI</th>
+          <th class="col-no">REQUIERE ACCI&Oacute;N NO</th>
+          <th class="col-resp">RESPONSABLE</th>
+        </tr>
+      </thead>
+      <tbody id="items-body"></tbody>
+    </table>
+  </div>
+
+  <button type="button" class="btn btn-print" onclick="agregarFila()" style="margin-top:4px; font-size:12px; padding:5px 12px;">
+    + Agregar &iacute;tem
+  </button>
+
+  <div class="observaciones">
+    <label>OTRAS OBSERVACIONES:</label>
+    <textarea id="observaciones" placeholder="Escriba aqui observaciones adicionales..."></textarea>
+  </div>
+
+  <div class="firmas-grid">
+    <div class="firma-box">
+      <h4>Firma del Ejecutor</h4>
+      <div class="firma-field"><label>Nombre:</label><input type="text" id="f1-nombre" placeholder="Nombre completo"></div>
+      <div class="firma-field"><label>Cargo:</label><input type="text" id="f1-cargo"></div>
+      <div class="firma-field"><label>&Aacute;rea:</label><input type="text" id="f1-area"></div>
+      <div class="canvas-wrap">
+        <label>Firma:</label>
+        <canvas id="canvas-1" width="400" height="70"></canvas>
+        <button class="btn-clear-firma" onclick="limpiarFirma(1)">Limpiar firma</button>
+      </div>
+    </div>
+    <div class="firma-box">
+      <h4>Firma del Ejecutor</h4>
+      <div class="firma-field"><label>Nombre:</label><input type="text" id="f2-nombre" placeholder="Nombre completo"></div>
+      <div class="firma-field"><label>Cargo:</label><input type="text" id="f2-cargo"></div>
+      <div class="firma-field"><label>&Aacute;rea:</label><input type="text" id="f2-area"></div>
+      <div class="canvas-wrap">
+        <label>Firma:</label>
+        <canvas id="canvas-2" width="400" height="70"></canvas>
+        <button class="btn-clear-firma" onclick="limpiarFirma(2)">Limpiar firma</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-print" onclick="window.print()">Imprimir</button>
+    <button class="btn btn-submit" onclick="enviarFormulario()">Enviar inspecci&oacute;n</button>
+  </div>
+</div>
+
+<div class="toast" id="toast">Inspecci&oacute;n enviada correctamente</div>
+
+<script>
+  var NUM_FILAS = 7;
+  var contadorFila = 0;
+
+  function agregarFila() {
+    contadorFila++;
+    var tbody = document.getElementById('items-body');
+    var tr = document.createElement('tr');
+    tr.innerHTML =
+      '<td class="col-item">' + contadorFila + '</td>' +
+      '<td class="col-desc"><textarea name="desc-' + contadorFila + '" placeholder="Aspecto positivo / Oportunidad de mejora"></textarea></td>' +
+      '<td class="col-foto">' +
+        '<label class="foto-btn" for="foto-' + contadorFila + '">Adjuntar foto</label>' +
+        '<input type="file" id="foto-' + contadorFila + '" accept="image/*" multiple onchange="previsualizarFoto(this,' + contadorFila + ')">' +
+        '<div class="foto-preview" id="preview-' + contadorFila + '"></div>' +
+      '</td>' +
+      '<td class="col-si"><input type="checkbox" name="si-' + contadorFila + '" onchange="sincronizar(this,\'no-' + contadorFila + '\')"></td>' +
+      '<td class="col-no"><input type="checkbox" name="no-' + contadorFila + '" onchange="sincronizar(this,\'si-' + contadorFila + '\')"></td>' +
+      '<td class="col-resp"><input type="text" name="resp-' + contadorFila + '" placeholder="Responsable"></td>';
+    tbody.appendChild(tr);
+  }
+
+  for (var i = 0; i < NUM_FILAS; i++) agregarFila();
+
+  function sincronizar(origen, otroName) {
+    if (origen.checked) {
+      var otro = document.querySelector('[name="' + otroName + '"]');
+      if (otro) otro.checked = false;
+    }
+  }
+
+  var MAX_PX = 800;
+  var fotosDatos = {};
+
+  function procesarFotos(input, id) {
+    if (!fotosDatos[id]) fotosDatos[id] = [];
+    var preview = document.getElementById('preview-' + id);
+    Array.from(input.files).forEach(function(file) {
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        var original = new Image();
+        original.onload = function() {
+          var canvas = document.createElement('canvas');
+          var ratio = Math.min(MAX_PX / original.width, MAX_PX / original.height, 1);
+          canvas.width  = Math.round(original.width  * ratio);
+          canvas.height = Math.round(original.height * ratio);
+          canvas.getContext('2d').drawImage(original, 0, 0, canvas.width, canvas.height);
+          var dataUrl = canvas.toDataURL('image/jpeg', 0.80);
+          fotosDatos[id].push(dataUrl);
+          var img = document.createElement('img');
+          img.src = dataUrl;
+          img.title = 'Click para ampliar';
+          img.onclick = function() { window.open(dataUrl); };
+          preview.appendChild(img);
+        };
+        original.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  var firmas = {};
+
+  function initFirma(id) {
+    var canvas = document.getElementById('canvas-' + id);
+    var ctx = canvas.getContext('2d');
+    var dibujando = false;
+
+    function getPos(e) {
+      var rect = canvas.getBoundingClientRect();
+      var scaleX = canvas.width / rect.width;
+      var scaleY = canvas.height / rect.height;
+      var src = e.touches ? e.touches[0] : e;
+      return { x: (src.clientX - rect.left) * scaleX, y: (src.clientY - rect.top) * scaleY };
+    }
+
+    canvas.addEventListener('mousedown', function(e) { dibujando = true; ctx.beginPath(); var p = getPos(e); ctx.moveTo(p.x, p.y); });
+    canvas.addEventListener('mousemove', function(e) { if (!dibujando) return; var p = getPos(e); ctx.lineTo(p.x, p.y); ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 1.8; ctx.lineCap = 'round'; ctx.stroke(); });
+    canvas.addEventListener('mouseup', function() { dibujando = false; });
+    canvas.addEventListener('mouseleave', function() { dibujando = false; });
+    canvas.addEventListener('touchstart', function(e) { e.preventDefault(); dibujando = true; ctx.beginPath(); var p = getPos(e); ctx.moveTo(p.x, p.y); }, { passive: false });
+    canvas.addEventListener('touchmove', function(e) { e.preventDefault(); if (!dibujando) return; var p = getPos(e); ctx.lineTo(p.x, p.y); ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 1.8; ctx.lineCap = 'round'; ctx.stroke(); }, { passive: false });
+    canvas.addEventListener('touchend', function() { dibujando = false; });
+
+    firmas[id] = canvas;
+  }
+
+  function limpiarFirma(id) {
+    var c = firmas[id];
+    if (c) c.getContext('2d').clearRect(0, 0, c.width, c.height);
+  }
+
+  initFirma(1);
+  initFirma(2);
+
+  var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzb6iSemKwyHO6qWuebJ3I9nnnp1Uud5wxrh_yMg4M35gOdwyBEr2-vJA-Jgd2rrEfo/exec";
+  var CORREOS = "ypena2@drummondltd.com";
+
+  function enviarFormulario() {
+    var requeridos = [
+      { id: "fecha",    label: "Fecha" },
+      { id: "sede",     label: "Sede" },
+      { id: "ubicacion",label: "Ubicacion" },
+      { id: "grupo",    label: "Grupo" },
+      { id: "ejecutor", label: "Ejecutor" },
+      { id: "recibe",   label: "Quien recibe" }
+    ];
+    for (var i = 0; i < requeridos.length; i++) {
+      if (!document.getElementById(requeridos[i].id).value.trim()) {
+        alert("Por favor complete el campo: " + requeridos[i].label);
+        document.getElementById(requeridos[i].id).focus();
+        return;
+      }
+    }
+
+    // Recolectar datos
+    var datos = {
+      fecha:        document.getElementById("fecha").value,
+      sede:         document.getElementById("sede").value,
+      ubicacion:    document.getElementById("ubicacion").value,
+      grupo:        document.getElementById("grupo").value,
+      ejecutor:     document.getElementById("ejecutor").value,
+      recibe:       document.getElementById("recibe").value,
+      observaciones:document.getElementById("observaciones").value,
+      items: []
+    };
+
+    for (var j = 1; j <= contadorFila; j++) {
+      var desc = document.querySelector("[name='desc-" + j + "']");
+      var si   = document.querySelector("[name='si-"   + j + "']");
+      var no   = document.querySelector("[name='no-"   + j + "']");
+      var resp = document.querySelector("[name='resp-" + j + "']");
+      if (desc && desc.value.trim()) {
+        datos.items.push({
+          item: j,
+          descripcion:    desc.value,
+          requiereAccion: si && si.checked ? "SI" : (no && no.checked ? "NO" : ""),
+          responsable:    resp ? resp.value : ""
+        });
+      }
+    }
+
+    // 1. Enviar a Google Sheets en segundo plano
+    fetch(SCRIPT_URL, {
+      method: "POST",
+      body: JSON.stringify(datos)
+    }).catch(function() {});
+
+    // 2. Abrir correo con datos prellenados
+    var cuerpo = "CAMINATA GERENCIAL - SIG-6322\n\n";
+    cuerpo += "Fecha: "     + datos.fecha     + "\n";
+    cuerpo += "Sede: "      + datos.sede      + "\n";
+    cuerpo += "Ubicacion: " + datos.ubicacion + "\n";
+    cuerpo += "Grupo: "     + datos.grupo     + "\n";
+    cuerpo += "Ejecutor: "  + datos.ejecutor  + "\n";
+    cuerpo += "Quien recibe: " + datos.recibe + "\n\n";
+    cuerpo += "HALLAZGOS:\n";
+    datos.items.forEach(function(it) {
+      cuerpo += it.item + ". " + it.descripcion +
+                " | Accion: " + (it.requiereAccion || "-") +
+                " | Responsable: " + (it.responsable || "-") + "\n";
+    });
+    if (datos.observaciones) cuerpo += "\nObservaciones: " + datos.observaciones;
+
+    var meses = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+    var partesFecha = datos.fecha.split("-");
+    var mesAnio = meses[parseInt(partesFecha[1]) - 1] + " " + partesFecha[0];
+    var mailto = "mailto:" + CORREOS +
+                 "?subject=" + encodeURIComponent("Walkthrough Inspection - " + mesAnio) +
+                 "&body="    + encodeURIComponent(cuerpo);
+    window.location.href = mailto;
+
+    // 3. Toast de confirmacion
+    var toast = document.getElementById("toast");
+    toast.style.display = "block";
+    setTimeout(function() { toast.style.display = "none"; }, 3500);
+  }
+</script>
+</body>
+</html>
