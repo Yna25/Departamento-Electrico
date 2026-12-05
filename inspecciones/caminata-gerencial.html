@@ -216,15 +216,22 @@
     var preview = document.getElementById("preview-" + id);
     if (!preview) { alert("Error: no se encontro el contenedor de fotos " + id); return; }
     var files = input.files;
+    console.log("procesarFotos llamado - id:", id, "archivos:", files.length);
     for (var i = 0; i < files.length; i++) {
       var file = files[i];
-      var url = URL.createObjectURL(file);
-      fotosDatos[id].push(url);
-      var img = document.createElement("img");
-      img.src = url;
-      img.style.cssText = "width:60px;height:60px;object-fit:cover;border-radius:3px;border:1px solid #ccc;cursor:pointer;margin:2px;";
-      img.onclick = (function(u){ return function(){ window.open(u); }; })(url);
-      preview.appendChild(img);
+      console.log("Procesando archivo:", file.name, file.type, file.size);
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        console.log("FileReader cargado, bytes:", e.target.result.length);
+        var img = document.createElement("img");
+        img.src = e.target.result;
+        img.style.cssText = "width:60px;height:60px;object-fit:cover;border-radius:3px;border:1px solid #ccc;cursor:pointer;margin:2px;display:inline-block;";
+        img.onclick = function() { window.open(this.src); };
+        preview.appendChild(img);
+        console.log("Imagen agregada al preview, total:", preview.children.length);
+      };
+      reader.onerror = function(e) { console.error("Error FileReader:", e); };
+      reader.readAsDataURL(file);
     }
   }
 
