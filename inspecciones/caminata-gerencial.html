@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SIG-6322 | Caminata Gerencial</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: Arial, sans-serif; font-size: 13px; background: #f0f2f5; color: #1a1a1a; }
@@ -36,7 +38,8 @@
     .foto-btn { display: inline-block; cursor: pointer; background: #f0f0f0; border: 1px dashed #D9D9D9; border-radius: 4px; padding: 4px 6px; font-size: 10px; color: #1a1a1a; text-align: center; flex: 1; }
     .foto-btn:hover { background: #e0e0e0; }
     .foto-preview { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
-    .foto-preview img { width: 48px; height: 48px; object-fit: cover; border-radius: 3px; border: 1px solid #ccc; cursor: pointer; }
+    .foto-preview img { width: 60px; height: 60px; object-fit: cover; border-radius: 3px; border: 1px solid #ccc; cursor: pointer; display: block; }
+    .foto-preview { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; min-height: 10px; }
     input[type="file"] { display: none; }
     .observaciones { margin-top: 10px; }
     .observaciones label { font-weight: bold; color: #1a1a1a; display: block; margin-bottom: 4px; }
@@ -170,6 +173,7 @@
 
   <div class="actions">
     <button class="btn btn-print" onclick="window.print()">Imprimir</button>
+    <button class="btn btn-print" id="btn-pdf" onclick="descargarPDF()">Descargar PDF</button>
     <button class="btn btn-submit" onclick="enviarFormulario()">Enviar inspecci&oacute;n</button>
   </div>
 </div>
@@ -271,6 +275,30 @@
   initFirma(1);
   initFirma(2);
 
+  function descargarPDF() {
+    var btn = document.getElementById("btn-pdf");
+    btn.textContent = "Generando PDF...";
+    btn.disabled = true;
+    var elemento = document.querySelector(".page");
+    html2canvas(elemento, { scale: 2, useCORS: true, allowTaint: true }).then(function(canvas) {
+      var imgData = canvas.toDataURL("image/jpeg", 0.92);
+      var pdf = new window.jspdf.jsPDF({ orientation: "p", unit: "mm", format: "a4" });
+      var pdfW = pdf.internal.pageSize.getWidth();
+      var pdfH = (canvas.height * pdfW) / canvas.width;
+      var pageH = pdf.internal.pageSize.getHeight();
+      var posY = 0;
+      while (posY < pdfH) {
+        if (posY > 0) pdf.addPage();
+        pdf.addImage(imgData, "JPEG", 0, -posY, pdfW, pdfH);
+        posY += pageH;
+      }
+      var fecha = document.getElementById("fecha").value || "inspeccion";
+      pdf.save("Caminata-Gerencial-" + fecha + ".pdf");
+      btn.textContent = "Descargar PDF";
+      btn.disabled = false;
+    });
+  }
+
   var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzb6iSemKwyHO6qWuebJ3I9nnnp1Uud5wxrh_yMg4M35gOdwyBEr2-vJA-Jgd2rrEfo/exec";
   var CORREOS = "ypena2@drummondltd.com";
 
@@ -325,7 +353,16 @@
     }).catch(function() {});
 
     // 2. Abrir correo con datos prellenados
-    var cuerpo = "CAMINATA GERENCIAL - SIG-6322\n\n";
+    var meses2 = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+    var pf = datos.fecha.split("-");
+    var mesAnioTexto = meses2[parseInt(pf[1]) - 1] + " " + pf[0];
+    var cuerpo = "Buenos dias,\n\n";
+    cuerpo += "Adjunto Caminata Gerencial correspondiente al mes de " + mesAnioTexto + ", ";
+    cuerpo += "realizada por " + datos.ejecutor + " en " + datos.ubicacion + ".\n\n";
+    cuerpo += "** Por favor adjunte el archivo PDF descargado a este correo antes de enviarlo. **\n\n";
+    cuerpo += "-------------------------------------------\n";
+    cuerpo += "RESUMEN - CAMINATA GERENCIAL SIG-6322\n";
+    cuerpo += "-------------------------------------------\n";
     cuerpo += "Fecha: "     + datos.fecha     + "\n";
     cuerpo += "Sede: "      + datos.sede      + "\n";
     cuerpo += "Ubicacion: " + datos.ubicacion + "\n";
@@ -339,6 +376,8 @@
                 " | Responsable: " + (it.responsable || "-") + "\n";
     });
     if (datos.observaciones) cuerpo += "\nObservaciones: " + datos.observaciones;
+    cuerpo += "\n\n-------------------------------------------\n";
+    cuerpo += "Este correo fue generado automaticamente desde el Sistema de Gestion SST.";
 
     var meses = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
     var partesFecha = datos.fecha.split("-");
